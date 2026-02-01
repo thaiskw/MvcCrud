@@ -16,9 +16,29 @@ namespace MvcCrud.Controllers
         }
 
         //GET: /Users/Create
+        [HttpGet]
         public IActionResult Create()
         {
             return View();
+        }
+        //POST: /Users/Create
+        [HttpPost]
+        public IActionResult Create(User user)
+        {
+            if(string.IsNullOrWhiteSpace(user.Name) || string.IsNullOrWhiteSpace(user.Email))
+            {
+                ModelState.AddModelError("", "Nome e email são obrigatórios");
+                return View(user);
+            }
+
+            var result = _userService.AddUser(user.Name, user.Email);
+
+            if(result)
+            {
+                return RedirectToAction("Index");
+            }
+
+            return View(user);
         }
     }
 }

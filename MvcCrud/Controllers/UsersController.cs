@@ -25,7 +25,7 @@ namespace MvcCrud.Controllers
         [HttpPost]
         public IActionResult Create(User user)
         {
-            if(string.IsNullOrWhiteSpace(user.Name) || string.IsNullOrWhiteSpace(user.Email))
+            if (string.IsNullOrWhiteSpace(user.Name) || string.IsNullOrWhiteSpace(user.Email))
             {
                 ModelState.AddModelError("", "Nome e email são obrigatórios");
                 return View(user);
@@ -33,7 +33,35 @@ namespace MvcCrud.Controllers
 
             var result = _userService.AddUser(user.Name, user.Email);
 
-            if(result)
+            if (result)
+            {
+                return RedirectToAction("Index");
+            }
+
+            return View(user);
+        }
+
+        //GET: /Users/Edit
+        [HttpGet]
+        public IActionResult Edit(int id)
+        {
+            var user = _userService.GetById(id);
+            return View(user);
+        }
+
+        //POST: /Users/Edit
+        [HttpPost]
+        public IActionResult Edit(User user)
+        {
+            if (string.IsNullOrWhiteSpace(user.Name) || string.IsNullOrWhiteSpace(user.Email))
+            {
+                ModelState.AddModelError("", "Nome e email são obrigatórios");
+                return View(user);
+            }
+
+            var result = _userService.UpdateUser(user.Id, user.Name, user.Email);
+
+            if (result)
             {
                 return RedirectToAction("Index");
             }

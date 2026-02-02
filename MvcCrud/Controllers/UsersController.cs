@@ -68,5 +68,21 @@ namespace MvcCrud.Controllers
 
             return View(user);
         }
+
+        //GET: /Users/Delete
+        [HttpGet]
+        public IActionResult Delete(int id)
+        {
+            var user = _userService.GetById(id);
+            return View(user);
+        }   
+
+        //POST: /Users/Delete
+        [HttpPost]
+        public IActionResult DeleteConfirmed(int id)
+        {
+            var DeleteUser = _userService.Remove(id);
+            return RedirectToAction("Index");
+        }
     }
 }

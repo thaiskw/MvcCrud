@@ -1,0 +1,23 @@
+﻿@model MvcCrud.Models.User
+
+<h3 class="text-center">Confirmar Exclusão</h3>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">Tem certeza que deseja excluir?</h5>
+        <h6 class="card-subtitle mb-2 text-muted">Usuário: @Model.Id</h6>
+        <h6 class="card-subtitle mb-2 text-muted">Nome: @Model.Name</h6>
+        <h6 class="card-subtitle mb-2 text-muted">Email: @Model.Email</h6>
+
+        <form asp-action="DeleteConfirmed">
+            <input name="id" type="hidden" value="@Model.Id" />
+            <div>
+                <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
+                <a class="btn btn-secondary btn-sm" asp-action="index">Cancelar</a>
+            </div>
+            
+        </form>
+
+
+    </div>
+</div>

@@ -1,60 +1,65 @@
 ﻿using MvcCrud.Models;
-
+using MvcCrud.Data;
+using Microsoft.EntityFrameworkCore;
 namespace MvcCrud.Services
 {
     public class UserService
     {
-        //Lista que será armazenada os usuarios
-        private List<User> users = new();
-        private int nextId = 1;
+        //Injeção de dependência (DI) do AppDbContext para acessar o banco de dados
+        private readonly AppDbContext _context;
+        public UserService(AppDbContext banco)
+        {
+            _context = banco;
+        }
 
         //Método para adicionar um novo usuário
-        public bool AddUser(string name, string email)
+        public async Task AddUserAsync(string name, string email)
         {
             if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email))
-                return false;
+                return;
 
-            users.Add(new User
+            var user = new User
             {
-                Id = nextId++,
                 Name = name,
                 Email = email
-            });
+            };
 
-            return true;
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync();
         }
 
         //Método para obter todos os usuários
-        public List<User> GetAll()
+        public Task<List<User>> GetAllAsync()
         {
-            return users;
+            return _context.Users.ToListAsync();
         }
 
         //Método para obter um usuário por ID
-        public User? GetById(int id)
+        public Task<User?> GetByIdAsync(int id)
         {
-            return users.FirstOrDefault(u => u.Id == id);
+            return _context.Users.FirstOrDefaultAsync(u => u.Id == id);
         }
 
         //Método para atualizar um usuário existente
-        public bool UpdateUser(int id, string name, string email)
+        public async Task UpdateUserAsync(int id, string name, string email)
         {
-            var user = GetById(id);
-            if (user == null) return false;
+            var user = await GetByIdAsync(id);
+            if (user == null) return;
 
             user.Name = name;
             user.Email = email;
-            return true;
+            
+            await _context.SaveChangesAsync();
         }
 
         //Método para remover um usuário por ID
-        public bool Remove(int id)
+        public async Task RemoveAsync(int id)
         {
-            var user = GetById(id);
-            if (user == null) return false;
+            var user = await GetByIdAsync(id);
+            if (user == null) return;
 
-            users.Remove(user);
-            return true;
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
         }
     }
 }

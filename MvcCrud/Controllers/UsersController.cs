@@ -1,17 +1,22 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MvcCrud.Services;
+using MvcCrud.Data;
 using MvcCrud.Models;
+using MvcCrud.Services;
 
 namespace MvcCrud.Controllers
 {
     public class UsersController : Controller
     {
-        private static UserService _userService = new UserService();
+        private UserService _userService;
+        public UsersController(UserService servico)
+        {
+            _userService = servico;
+        }
 
         //GET: /Users
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            var users = _userService.GetAll();
+            var users = await _userService.GetAllAsync();
             return View(users);
         }
 
@@ -23,7 +28,7 @@ namespace MvcCrud.Controllers
         }
         //POST: /Users/Create
         [HttpPost]
-        public IActionResult Create(User user)
+        public async Task<IActionResult> Create(User user)
         {
             if (string.IsNullOrWhiteSpace(user.Name) || string.IsNullOrWhiteSpace(user.Email))
             {
@@ -31,27 +36,21 @@ namespace MvcCrud.Controllers
                 return View(user);
             }
 
-            var result = _userService.AddUser(user.Name, user.Email);
-
-            if (result)
-            {
-                return RedirectToAction("Index");
-            }
-
-            return View(user);
+            await _userService.AddUserAsync(user.Name, user.Email);
+            return RedirectToAction("Index");
         }
 
         //GET: /Users/Edit
         [HttpGet]
-        public IActionResult Edit(int id)
+        public async Task<IActionResult> Edit(int id)
         {
-            var user = _userService.GetById(id);
+            var user = await _userService.GetByIdAsync(id);
             return View(user);
         }
 
         //POST: /Users/Edit
         [HttpPost]
-        public IActionResult Edit(User user)
+        public async Task<IActionResult> Edit(User user)
         {
             if (string.IsNullOrWhiteSpace(user.Name) || string.IsNullOrWhiteSpace(user.Email))
             {
@@ -59,29 +58,23 @@ namespace MvcCrud.Controllers
                 return View(user);
             }
 
-            var result = _userService.UpdateUser(user.Id, user.Name, user.Email);
-
-            if (result)
-            {
-                return RedirectToAction("Index");
-            }
-
-            return View(user);
+            await _userService.UpdateUserAsync(user.Id, user.Name, user.Email);
+            return RedirectToAction("Index");
         }
 
         //GET: /Users/Delete
         [HttpGet]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var user = _userService.GetById(id);
+            var user = await _userService.GetByIdAsync(id);
             return View(user);
         }   
 
         //POST: /Users/Delete
         [HttpPost]
-        public IActionResult DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var DeleteUser = _userService.Remove(id);
+            await _userService.RemoveAsync(id);
             return RedirectToAction("Index");
         }
     }
